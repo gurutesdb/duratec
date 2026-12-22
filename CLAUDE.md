@@ -76,14 +76,14 @@ The homepage hero is a 6-slide carousel (`<section class="pc" data-pc>`):
   - **Gotcha:** never put `mix-blend-mode` on anything inside the 3D stack. It breaks Chrome's depth sorting, so the back face vanishes and the front face shows through mirrored.
 - Slides 2–5 place images ("pieces") from `PC_FAMILY` with `{ s, x, y, w, r, z }`: `s` = path under `assets/images/products/`; `x`/`y` = centre in % of its box; `w` = width in %; `r` = tilt in degrees; `z` = stacking order. `main: 1` marks the piece that gets the alt text.
 - CSS: end of `swiss.css` (`.pc`, `.pc-slide` + its `::before` floor, `.pc-cluster`, `.pc-banner*`, `.pc-fam*`, `.pc__bar/tabs/btn`). At ≤980px slide 1 stacks the heading above a product band that has its own floor. Slide height is set by `.pc-slide { min-height: clamp(420px, calc(74svh - var(--header-h)), 580px) }`. Reduce it if the hero looks too tall.
-- JS: `main.js` section **6b**. Autoplays every 6.5s. It pauses on hover, on focus inside it, and while the browser tab is hidden. The pause button stops it until play is pressed. Reduced motion starts it paused. Arrow keys, tabs and swipe change slides. The first slide's clock starts after the intro preloader has finished (`onReady`).
+- JS: `main.js` section **6b**. Autoplays every 4.5s (`DUR`; a full loop of the 7 slides takes about 32s). It pauses on hover, on focus inside it, and while the browser tab is hidden. The pause button stops it until play is pressed. Reduced motion starts it paused. Arrow keys, tabs and swipe change slides. The first slide's clock starts after the intro preloader has finished (`onReady`).
 - The `.pc-bar` controls keep `margin-right: 4.4rem` so they stay clear of the floating help (WeChat) button.
 
 ## main.js sections
 
 Sections at the end: 15 = 3D insert (slide 06).
 
-1 utils (`$`, `$$`, `reducedMotion`, `canHover`, `isDesktop`, `rafThrottle`, `onReady`) · 2 preloader (once per session; `?intro=1` forces it; 7s failsafe) · 3 header, mega menu, drawer · 4 anchors, catalog tabs · 5 reveals (`data-reveal`), counters · **6 `[data-hero]` carousel: still used by the "Featured grades" section on the homepage, not the hero** · 6b homepage product carousel · 7 featured scroll-story · 8 showroom · 9 ISO material dial · 10 global map · 11 industries · 12 quote form, WeChat copy, floating contact card, back-to-top · 13 product image slots · 14 `[data-spot]` insert showcase (turning.html).
+1 utils (`$`, `$$`, `reducedMotion`, `canHover`, `isDesktop`, `rafThrottle`, `onReady`) · 2 preloader (once per session; `?intro=1` forces it; plays at `SPEED` 1.4, about 2.5s plus a 0.6s exit wipe; 7s failsafe) · 3 header, mega menu, drawer · 4 anchors, catalog tabs · 5 reveals (`data-reveal`), counters · **6 `[data-hero]` carousel: still used by the "Featured grades" section on the homepage, not the hero** · 6b homepage product carousel · 7 featured scroll-story · 8 showroom · 9 ISO material dial · 10 global map · 11 industries · 12 quote form, WeChat copy, floating contact card, back-to-top · 13 product image slots · 14 `[data-spot]` insert showcase (turning.html).
 
 ## Behaviour worth knowing
 

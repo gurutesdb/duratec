@@ -671,7 +671,7 @@ html.js .sx-ind[data-reveal].is-in .ico { stroke-dashoffset: 0; }
 .pc__tab:hover { color: var(--graphite); }
 .pc__tab.is-active { color: var(--graphite); }
 .pc__tab.is-active .pc__tab-no { color: var(--red); }
-.pc.is-ready .pc__tab.is-active .pc__tab-bar::after { animation: pcFill var(--pc-dur, 6.5s) linear forwards; }
+.pc.is-ready .pc__tab.is-active .pc__tab-bar::after { animation: pcFill var(--pc-dur, 4.5s) linear forwards; }
 .pc.is-paused .pc__tab.is-active .pc__tab-bar::after { animation-play-state: paused; }
 .pc.is-stopped .pc__tab.is-active .pc__tab-bar::after, html:not(.js) .pc__tab.is-active .pc__tab-bar::after { animation: none; transform: scaleX(1); }
 @keyframes pcFill { to { transform: scaleX(1); } }

@@ -49,7 +49,8 @@
     var easeIO = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
     var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
 
-    // Timeline in seconds
+    // Timeline in seconds (of animation time). SPEED > 1 plays the whole intro faster: real length = TL.exit / SPEED.
+    var SPEED = 1.4;
     var TL = { grid: [0, .45], logo: [.1, .8], base: [.5, 1.05], frame: [.7, 1.3], descend: [1.2, 1.95], drill: [1.9, 2.95], welcome: [2.35, 3.05], progress: [.2, 3.2], exit: 3.5 };
 
     // Canvas particle system (sparks + metal chips)
@@ -127,12 +128,12 @@
       if (finished) return; finished = true; cancelAnimationFrame(raf); clearTimeout(failsafe);
       try { sessionStorage.setItem('duratec-intro', '1'); } catch (e) { /* ignore */ }
       pre.classList.add('is-leaving'); markReady();
-      setTimeout(function () { root.classList.remove('intro-active'); pre.remove(); }, reducedMotion() ? 50 : 900);
+      setTimeout(function () { root.classList.remove('intro-active'); pre.remove(); }, reducedMotion() ? 50 : 700);
     }
     function frame(ts) {
       if (finished) return;
       if (startTs === null) { startTs = ts; lastTs = ts; }
-      var t = (ts - startTs) / 1000, dt = Math.min((ts - lastTs) / 1000, .05); lastTs = ts;
+      var t = (ts - startTs) / 1000 * SPEED, dt = Math.min((ts - lastTs) / 1000, .05); lastTs = ts;
       render(t);
       if (t > TL.drill[0] + .1 && t < TL.drill[1] + .45) emit(dt * 170);
       drawParts(dt);
@@ -148,7 +149,7 @@
       // Reduced motion: a still logo + welcome line, brief, no movement
       pre.classList.add('is-reduced'); el.grid.style.opacity = 1; el.logo.style.opacity = 1; el.mark.style.opacity = 1;
       el.letters.forEach(function (s) { s.style.opacity = 1; }); el.sub.style.opacity = 1; el.welcome.style.opacity = 1;
-      setTimeout(leave, 900);
+      setTimeout(leave, 700);
     } else {
       sizeCanvas(); window.addEventListener('resize', sizeCanvas);
       render(0); raf = requestAnimationFrame(frame);
@@ -382,12 +383,12 @@
   })();
 
   /* ---------- 6b. HOMEPAGE PRODUCT CAROUSEL (6 slides) ----------
-     Autoplays; pauses while hovered, focused, or the tab is hidden; the pause button stops it for good.
+     Autoplays (DUR per slide); pauses while hovered, focused, or the tab is hidden; the pause button stops it for good.
      Reduced motion: starts paused. Arrow keys, tabs and swipe change slides. */
   (function productCarousel() {
     var root = $('[data-pc]'); if (!root) return;
     var slides = $$('[data-pc-slide]', root), tabs = $$('[data-pc-tab]', root), toggle = $('[data-pc-toggle]', root);
-    var DUR = 6500, idx = 0, timer = null, started = 0, left = DUR, stopped = reducedMotion(), holds = {};
+    var DUR = 4500, idx = 0, timer = null, started = 0, left = DUR, stopped = reducedMotion(), holds = {};
     root.style.setProperty('--pc-dur', DUR + 'ms');
 
     function held() { for (var k in holds) if (holds[k]) return true; return false; }

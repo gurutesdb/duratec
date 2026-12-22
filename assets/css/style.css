@@ -95,7 +95,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 /* ---------- 4. PRELOADER (home, once per session) ---------- */
 .preloader { position: fixed; inset: 0; z-index: 9999; display: none; color: #fff; }
 html.intro-active .preloader { display: block; }
-.pl__half { position: absolute; left: 0; right: 0; height: 50.2%; overflow: hidden; background: var(--navy-950); transition: transform .8s var(--ease-io); }
+.pl__half { position: absolute; left: 0; right: 0; height: 50.2%; overflow: hidden; background: var(--navy-950); transition: transform .6s var(--ease-io); }
 .pl__half::before { content: ""; position: absolute; left: 0; right: 0; height: 100vh; background: radial-gradient(ellipse 70% 60% at 50% 45%, #4a5661 0%, #0b1f3d 48%, #050d1d 100%); }
 .pl__half--top { top: 0; } .pl__half--top::before { top: 0; }
 .pl__half--bottom { bottom: 0; } .pl__half--bottom::before { bottom: 0; }
