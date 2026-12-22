@@ -520,25 +520,12 @@ const turnSpot = (id = 'turning-inserts-showcase', kicker = 'Duratec grades') =>
 </section>`;
 };
 
-// HOMEPAGE PRODUCT CAROUSEL: 6 slides. Slide 1 is a wide banner (products on both sides, heading in the centre);
-// slides 2–6 are one product family each, in PC_ORDER. All images are Duratec's own transparent cut-outs.
-// Piece: s = image path (under products/), x/y = centre in % of its box, w = width in %, r = tilt (deg), z = stacking.
-// Banner pieces also take mx/my/mw: their position in the product band under the heading on phones.
+// HOMEPAGE PRODUCT CAROUSEL: 6 slides. Slide 1 is a wide banner in the style of the client's reference
+// (grounded product groups on both sides, heading in the centre); slides 2–6 are one product family each, in PC_ORDER.
+// Slide 1's two product groups are pre-composed images (with floor reflections) made by tools/build-banner.py.
+// Piece (slides 2–6): s = image path (under products/), x/y = centre in % of its box, w = width in %, r = tilt (deg), z = stacking.
 const PC_ORDER = ['threading', 'drilling', 'grooving', 'milling', 'turning'];
-const PC_BANNER = {
-  left: [
-    { s: 'cutouts/drilling-family.webp', x: 15, y: 46, w: 27, r: -6, z: 2, mx: 22, my: 40, mw: 40 },
-    { s: 'turning-grades/steel-cnmg.webp', x: 27, y: 76, w: 10, r: 10, z: 3, mx: 44, my: 76, mw: 19 },
-    { s: 'grades/nz6130-er.webp', x: 6, y: 80, w: 8.5, r: -12, z: 3, mx: 8, my: 78, mw: 15 },
-  ],
-  right: [
-    { s: 'turning-grades/st-dcmt.webp', x: 76, y: 30, w: 11, r: 14, z: 2, mx: 64, my: 24, mw: 20 },
-    { s: 'turning-grades/ss-hero.webp', x: 88, y: 44, w: 13, r: -6, z: 2, mx: 88, my: 36, mw: 21 },
-    { s: 'grades/nz6530-a.webp', x: 75, y: 70, w: 8.5, r: 8, z: 3, mx: 66, my: 76, mw: 15 },
-    { s: 'grades/t60-spmt-pd.webp', x: 94, y: 80, w: 7.5, r: -10, z: 3, mx: 86, my: 80, mw: 14 },
-    { s: 'cutouts/milling-inserts.webp', x: 84, y: 82, w: 6.5, r: 6, z: 4, mx: 28, my: 84, mw: 0 },
-  ],
-};
+const PC_BANNER = { left: ['banner/banner-left.webp', 1304, 1200], right: ['banner/banner-right.webp', 1188, 1200] }; // file, width, height
 const PC_FAMILY = {
   threading: [{ s: 'grades/nz6130-er.webp', x: 44, y: 42, w: 56, r: -6, z: 2, main: 1 }, { s: 'grades/m60-thread-nr.webp', x: 77, y: 72, w: 34, r: 12, z: 3 }, { s: 'grades/nz3308-ir.webp', x: 20, y: 76, w: 30, r: -14, z: 3 }],
   drilling: [{ s: 'cutouts/drilling-family.webp', x: 50, y: 42, w: 92, r: 0, z: 2, main: 1 }, { s: 'grades/t60-wcmx-zy.webp', x: 80, y: 80, w: 24, r: 10, z: 3 }, { s: 'grades/t60-spmt-pd.webp', x: 55, y: 84, w: 20, r: -8, z: 3 }],
@@ -546,7 +533,7 @@ const PC_FAMILY = {
   milling: [{ s: 'cutouts/milling-inserts.webp', x: 50, y: 30, w: 40, r: -6, z: 3, main: 1 }, { s: 'cutouts/milling-family.webp', x: 50, y: 72, w: 100, r: 0, z: 2 }],
   turning: [{ s: 'turning-grades/ss-hero.webp', x: 38, y: 40, w: 54, r: -6, z: 2, main: 1 }, { s: 'turning-grades/steel-cnmg.webp', x: 74, y: 66, w: 42, r: 8, z: 3 }, { s: 'turning-grades/st-dcmt.webp', x: 26, y: 82, w: 34, r: -12, z: 3 }],
 };
-const pcPiece = (p, i, alt, eager) => `<img class="pc-piece" src="${P}${p.s}" alt="${alt || ''}"${alt ? '' : ' aria-hidden="true"'} decoding="async"${eager ? ' fetchpriority="high"' : ''} style="--x:${p.x}%;--y:${p.y}%;--w:${p.w}%;--r:${p.r}deg;--z:${p.z};--i:${i}${p.mw !== undefined ? `;--mx:${p.mx}%;--my:${p.my}%;--mw:${p.mw}%` : ''}">`;
+const pcPiece = (p, i, alt, eager) => `<img class="pc-piece" src="${P}${p.s}" alt="${alt || ''}"${alt ? '' : ' aria-hidden="true"'} decoding="async"${eager ? ' fetchpriority="high"' : ''} style="--x:${p.x}%;--y:${p.y}%;--w:${p.w}%;--r:${p.r}deg;--z:${p.z};--i:${i}">`;
 const heroCarousel = () => {
   const fams = PC_ORDER.map(k => FAMILIES.find(f => f.key === k));
   const n = fams.length + 1;
@@ -554,11 +541,11 @@ const heroCarousel = () => {
   const slideAttrs = (i, name) => `class="pc-slide${i ? '' : ' is-active'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${name}" id="pc-slide-${i + 1}" data-pc-slide${i ? ' inert' : ''}`;
   const banner = `<div ${slideAttrs(0, 'Duratec cutting tools')}>
       <div class="pc-banner">
-        <div class="pc-banner__art" aria-hidden="true">${[...PC_BANNER.left, ...PC_BANNER.right].map((p, i) => pcPiece(p, i, '', true)).join('')}</div>
+        <div class="pc-banner__art" aria-hidden="true">${['left', 'right'].map(side => { const [f, w, h] = PC_BANNER[side]; return `<img class="pc-cluster pc-cluster--${side}" src="${P}${f}" alt="" width="${w}" height="${h}" decoding="async" fetchpriority="high">`; }).join('')}</div>
         <div class="pc-banner__copy">
-          <p class="pc-kicker">Duratec Carbide · Osaka · Zhuzhou</p>
-          <h1 class="pc-banner__title" id="hero-title">Precision carbide <em>cutting tools.</em></h1>
-          <p class="pc-banner__sub">Turning, milling, drilling, threading and grooving inserts, developed in Japan and made in our own factory.</p>
+          <h1 class="pc-banner__title" id="hero-title">Precision carbide <em>cutting tools</em></h1>
+          <p class="pc-banner__box">Turning · Milling · Drilling · Threading · Grooving</p>
+          <p class="pc-banner__sub">Developed in Osaka, Japan. Made in our own factory in Zhuzhou.</p>
           <div class="pc-actions pc-actions--center">
             <a class="btn btn--red" href="products.html">View products ${ico('i-arrow')}</a>
             <a class="btn btn--outline" href="contact.html">Request a quote</a>

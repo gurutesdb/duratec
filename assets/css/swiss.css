@@ -605,8 +605,9 @@ html.js .sx-ind[data-reveal].is-in .ico { stroke-dashoffset: 0; }
   background:
     radial-gradient(ellipse 46% 52% at 50% 44%, #fff 0%, rgba(255,255,255,.85) 35%, rgba(255,255,255,0) 72%),
     linear-gradient(180deg, #f5f7f8 0%, #eaedf0 54%, #d8dde1 100%); }
-/* brushed-steel floor line, like the reference banner */
-.pc__bg::after { content: ""; position: absolute; left: 0; right: 0; top: 72%; height: 28%;
+/* brushed-steel floor, like the reference banner. Drawn per slide at --floor so slide 1's products stand on it */
+.pc-slide { position: relative; --floor: 79%; }
+.pc-slide::before { content: ""; position: absolute; left: 0; right: 0; top: var(--floor); bottom: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(255,255,255,.9) 0, rgba(255,255,255,0) 2px), linear-gradient(180deg, rgba(170,180,188,.18), rgba(170,180,188,0) 70%); }
 
 .pc__track { display: grid; }
@@ -639,16 +640,23 @@ html.js .sx-ind[data-reveal].is-in .ico { stroke-dashoffset: 0; }
 .pc-slide.is-active :is(.pc-banner__copy, .pc-fam__copy) > :nth-child(5) { transition-delay: .32s; }
 
 /* ---- slide 1: banner ---- */
-.pc-banner { position: relative; display: grid; place-items: center; }
-.pc-banner__art { position: absolute; inset: 0; }
-.pc-banner__copy { position: relative; z-index: 5; width: min(36rem, 40vw); text-align: center; padding: 1.5rem 0; }
-.pc-banner__copy .pc-kicker { padding: .5rem 1rem; border: 1px solid rgba(52, 63, 72, .28); border-radius: 2px; background: rgba(255, 255, 255, .6); }
-.pc-banner__title { font-family: var(--font-head); font-weight: 800; font-size: clamp(2.3rem, 4.2vw, 4.1rem); line-height: 1; letter-spacing: -.04em; text-transform: uppercase; margin-top: 1.3rem; color: var(--graphite); }
+.pc-banner { position: relative; display: grid; place-items: center; padding-bottom: 8%; }
+.pc-banner__art { position: absolute; inset: 0; pointer-events: none; }
+/* the two product groups (pre-composed by tools/build-banner.py; floor at 80% of the image height, reflection below) */
+.pc-cluster { position: absolute; bottom: calc(100% - var(--floor)); width: min(29vw, 520px); height: auto; max-width: none;
+  translate: 0 20%; opacity: 0; transition: opacity .8s ease .1s, transform 1.1s cubic-bezier(.2, .8, .2, 1) .1s; user-select: none; -webkit-user-drag: none; }
+.pc-cluster--left { left: clamp(0rem, 1.5vw, 2rem); transform: translateX(-36px); }
+.pc-cluster--right { right: clamp(0rem, 1.5vw, 2rem); transform: translateX(36px); transition-delay: .2s; }
+.pc-slide.is-active .pc-cluster, html:not(.js) .pc-cluster { opacity: 1; transform: none; }
+.pc-banner__copy { position: relative; z-index: 5; width: min(42rem, 41vw); text-align: center; padding: 1.5rem 0; }
+.pc-banner__box { display: inline-block; margin-top: 1.3rem; padding: .6rem 1.3rem; font-size: clamp(.82rem, 1vw, .95rem); font-weight: 600; letter-spacing: .04em; color: var(--graphite);
+  border: 1px solid rgba(52, 63, 72, .4); border-radius: 2px; background: rgba(255, 255, 255, .6); box-shadow: 0 1px 0 #fff inset; }
+.pc-banner__title { font-family: var(--font-head); font-weight: 800; font-size: clamp(2rem, 3.4vw, 3.7rem); line-height: 1.02; letter-spacing: -.04em; text-transform: uppercase; margin-top: 0; text-wrap: balance; color: var(--graphite); }
 .pc-banner__title em { display: block; font-style: normal; color: var(--red); }
-.pc-banner__sub { margin: 1.2rem auto 0; max-width: 30rem; font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.6; color: var(--graphite-700); }
+.pc-banner__sub { text-wrap: balance; margin: 1rem auto 0; max-width: 30rem; font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.6; color: var(--graphite-700); }
 
 /* ---- slides 2–6: one family each ---- */
-.pc-fam { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: clamp(1.5rem, 4vw, 4.5rem); padding-block: clamp(1rem, 2.5vh, 2rem); }
+.pc-fam { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: clamp(1.5rem, 4vw, 4.5rem); padding-block: clamp(1rem, 2.5vh, 2rem); }
 .pc-fam__title { font-family: var(--font-head); font-weight: 800; font-size: clamp(2.3rem, 4.4vw, 4.2rem); line-height: 1; letter-spacing: -.045em; margin-top: 1rem; color: var(--graphite); }
 .pc-fam__title em { font-style: normal; color: var(--red); }
 .pc-fam__text { margin-top: 1.1rem; max-width: 32rem; font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.6; color: var(--graphite-700); }
@@ -685,11 +693,14 @@ html.js .sx-ind[data-reveal].is-in .ico { stroke-dashoffset: 0; }
 
 /* ---- tablets: banner products move into a band under the heading ---- */
 @media (max-width: 980px) {
-  .pc-banner { display: flex; flex-direction: column; justify-content: center; }
-  .pc-banner__copy { width: min(34rem, 100% - 2.4rem); padding: 1.8rem 0 0; }
-  .pc-banner__art { position: relative; inset: auto; width: min(100%, 720px); aspect-ratio: 2.1; margin-top: .5rem; }
-  .pc-banner__art .pc-piece { left: var(--mx); top: var(--my); width: var(--mw); }
-  .pc-banner__art .pc-piece[style*="--mw:0%"] { display: none; }
+  /* products move into a band under the heading; the band has its own floor */
+  .pc-slide:first-child::before { display: none; }
+  .pc-banner { display: flex; flex-direction: column; justify-content: center; padding-bottom: 0; }
+  .pc-banner__copy { width: min(34rem, 100% - 2.4rem); padding: 2rem 0 .5rem; }
+  .pc-banner__art { --floor: 80%; position: relative; inset: auto; width: 100%; aspect-ratio: 2.3; max-height: 340px; }
+  .pc-banner__art::before { content: ""; position: absolute; left: 0; right: 0; top: var(--floor); bottom: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.9) 0, rgba(255,255,255,0) 2px), linear-gradient(180deg, rgba(170,180,188,.18), rgba(170,180,188,0) 70%); }
+  .pc-cluster { width: min(47%, 400px); }
   .pc-fam { grid-template-columns: 1fr; gap: .5rem; align-content: center; }
   .pc-fam__stage { order: -1; width: min(100%, 480px); margin-inline: auto; aspect-ratio: 1.5; }
   .pc-fam__copy { text-align: center; }
@@ -699,7 +710,7 @@ html.js .sx-ind[data-reveal].is-in .ico { stroke-dashoffset: 0; }
 @media (max-width: 720px) {
   .pc-slide { min-height: 0; }
   .pc-items { display: none; }
-  .pc-banner__copy .pc-kicker { font-size: .68rem; letter-spacing: .08em; padding: .45rem .7rem; }
+  .pc-banner__box { font-size: .74rem; letter-spacing: .02em; padding: .5rem .7rem; }
   .pc-banner__title, .pc-fam__title { font-size: clamp(1.9rem, 9vw, 2.4rem); }
   .pc-banner__sub, .pc-fam__text { font-size: .98rem; }
   .pc-actions { margin-top: 1.4rem; }
@@ -712,5 +723,5 @@ html.js .sx-ind[data-reveal].is-in .ico { stroke-dashoffset: 0; }
   .pc-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pc-slide, .pc-piece, .pc-banner__copy > *, .pc-fam__copy > * { transition: none !important; }
+  .pc-slide, .pc-piece, .pc-cluster, .pc-banner__copy > *, .pc-fam__copy > * { transition: none !important; }
 }

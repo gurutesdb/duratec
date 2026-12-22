@@ -19,6 +19,7 @@ Edit the DATA section or a page function in that script, then rebuild. CSS and J
 | Path | What |
 |---|---|
 | `tools/build-pages.js` | Page generator. DATA at the top, then helpers, shared header/drawer/footer, then one `page({...})` call per page |
+| `tools/build-banner.py` | Python (Pillow + numpy). Builds the two product groups for carousel slide 1 (`assets/images/products/banner/banner-left.webp`, `banner-right.webp`) |
 | `tools/partials/` | `preloader.html` (intro animation), `sprite-defs.html` (SVG gradients), `map.svg.html` (global map) |
 | `assets/css/style.css` | Base components (buttons, header, mega menu, footer, forms, catalog) |
 | `assets/css/swiss.css` | Active theme "Modern Swiss Industrial", loaded after style.css. Homepage sections use the `sx-` prefix; the homepage carousel uses `pc` |
@@ -35,19 +36,21 @@ Edit the DATA section or a page function in that script, then rebuild. CSS and J
 - `SITE`: company name, email, WeChat ID, addresses, distributor markets
 - `FAMILIES`: the 5 product families and their 20 items (`img` = a real product photo; no `img` shows a "Photo coming soon" tile)
 - `INDUSTRIES`, `ISO` / `ISO_C` / `ISO_N` (ISO 513 material groups and colours)
-- `GRADES`, `THREAD_TABLES`, `DRILL_TABLES`: grade data from the Duratec catalogue (m.s.r.pdf, pages 23–25)
+- `GRADES`, `THREAD_TABLES`, `DRILL_TABLES`: grade data from the Duratec catalogue (`pdf/m.s.r.pdf`, pages 23–25)
 - `TURN_SERIES`: turning insert showcase on `turning.html` (SS and Steel grade posters)
 - `PHOTOS`: Unsplash context photos (banners only)
-- `PC_ORDER`, `PC_BANNER`, `PC_FAMILY`: the homepage product carousel (below)
+- `PC_ORDER`, `PC_BANNER` (slide 1 image files + sizes), `PC_FAMILY`: the homepage product carousel (below)
 
 ## Homepage product carousel (`heroCarousel()`)
 
 The homepage hero is a 6-slide carousel (`<section class="pc" data-pc>`):
-1. A banner modelled on a reference screenshot: product cut-outs on both sides, with the heading "Precision carbide cutting tools" and buttons in the centre.
+1. A banner in the style of the client's reference screenshot (a "CNC cutting tool" banner; none of its text is used). Two product groups stand on a glossy floor with reflections: on the left a U-drill standing upright behind a row of inserts, on the right colourful inserts. The centre holds the heading "Precision carbide cutting tools", a boxed line of the five operations, one line of text and two buttons.
+   - The two groups are **pre-composed images** made by `python tools/build-banner.py`. Edit the `LEFT` / `RIGHT` lists there (file, height, x, bottom y, rotation) and run it again. If an image's pixel size changes, update the sizes in `PC_BANNER` and rebuild the pages.
+   - The floor sits at 80% of each group image's height. CSS lines it up with the slide floor (`--floor`, 79% of the slide) using `bottom: calc(100% - var(--floor)); translate: 0 20%`.
 2–6. One family per slide, in `PC_ORDER` = threading, drilling, grooving, milling, turning. Each slide shows the family name, text, item chips, "Explore" and "Enquire" buttons, and product images.
 
-- To place an image ("piece"), set `{ s, x, y, w, r, z }`: `s` = path under `assets/images/products/`; `x`/`y` = centre in % of its box; `w` = width in %; `r` = tilt in degrees; `z` = stacking order. Banner pieces also take `mx/my/mw`: their position in the product band shown under the heading at ≤980px. `mw: 0` hides the piece there. `main: 1` marks the piece that gets the alt text.
-- CSS: end of `swiss.css` (`.pc`, `.pc-slide`, `.pc-piece`, `.pc-banner*`, `.pc-fam*`, `.pc__bar/tabs/btn`). Slide height is set by `.pc-slide { min-height: clamp(420px, calc(74svh - var(--header-h)), 580px) }`. Reduce it if the hero looks too tall.
+- Slides 2–6 place images ("pieces") from `PC_FAMILY` with `{ s, x, y, w, r, z }`: `s` = path under `assets/images/products/`; `x`/`y` = centre in % of its box; `w` = width in %; `r` = tilt in degrees; `z` = stacking order. `main: 1` marks the piece that gets the alt text.
+- CSS: end of `swiss.css` (`.pc`, `.pc-slide` + its `::before` floor, `.pc-cluster`, `.pc-piece`, `.pc-banner*`, `.pc-fam*`, `.pc__bar/tabs/btn`). At ≤980px slide 1 stacks the heading above a product band that has its own floor. Slide height is set by `.pc-slide { min-height: clamp(420px, calc(74svh - var(--header-h)), 580px) }`. Reduce it if the hero looks too tall.
 - JS: `main.js` section **6b**. Autoplays every 6.5s. It pauses on hover, on focus inside it, and while the browser tab is hidden. The pause button stops it until play is pressed. Reduced motion starts it paused. Arrow keys, tabs and swipe change slides. The first slide's clock starts after the intro preloader has finished (`onReady`).
 - The `.pc-bar` controls keep `margin-right: 4.4rem` so they stay clear of the floating help (WeChat) button.
 
@@ -62,11 +65,22 @@ The homepage hero is a 6-slide carousel (`<section class="pc" data-pc>`):
 - `sessionStorage` keys: `duratec-intro` (intro already seen), `duratec-card-closed`.
 - Accessibility patterns already in place: skip link, focus-trapped drawer, `aria-current`/`inert` on carousel slides, reduced-motion fallbacks everywhere. Keep them when changing things.
 
+## Reference PDFs (`pdf/`, git-ignored)
+
+The client's reference material, kept locally only. **Never commit it or copy it into `assets/`**: it's listed in `.gitignore` as `/pdf/`, and the files are large (about 65 MB). Use them as sources: extract text with PyMuPDF (`import pymupdf`) and render pages to look at them, in the scratchpad, not the project.
+
+| File | What it is | Use |
+|---|---|---|
+| `m.s.r.pdf` | **Duratec's own catalogue**, 27 A4 pages, in Chinese. For each grade it gives insert designations, notes and photos. Pages 1–5: milling grades (T50, P20, NZ9005S, NZ3308, NZ2001). 6–9: high-efficiency milling (T50, K50, T60, M50, NZ6530, NZ6130). 10: face milling. 11–17: turning grades (T50, T60, M50, NZ3080, NZ400X, NZ300H, NZ1330 cermet). 18–19: fine turning (G class). 20–22: grooving and parting (T50, TGF32, NZ6530/NZ6130 MGMN). 23–24: threading (NZ6130 HH, M60, NZ3308 SL, NZ6530). 25–27: holemaking (T50, NZ6130, NZ6130B deep-hole) | Source for all Duratec grade data. The site so far uses pages 23–25 (`GRADES`, `THREAD_TABLES`, `DRILL_TABLES`); the grade photos in `products/grades/` came from these pages |
+| `SS GRADE_POSTER_V1-B.pdf` | Duratec poster: SS grade turning inserts (DTM 8125 M20–M25, DTM 8115 M10–M20, DTS 7135 S30–S40; styles A35, A41, GS, MA, MS, HA, HS, SL-CCMT/TCMT/DCMT/VBMT) | Source of `TURN_SERIES` (ss) and `products/turning-grades/ss-*` |
+| `STEEL GRADE_POSTER_V4.pdf` | Duratec poster: steel grade turning inserts (DTP 9125 P15–P25, DTP 9115 P15–P20; CCMT, TCMT, DCMT, HQ, MT, CQ) | Source of `TURN_SERIES` (steel) and `products/turning-grades/st-*` |
+| `NATO 1.pdf` | **Another company's catalogue**: Sichuan NATO Cutting Tools ("Product Promotion Manual"), 69 landscape pages, Chinese/English | **Reference for structure and wording only**: page layout, sections (grade recommendations, ISO naming rules, chipbreaker overviews, coating comparison table, wear troubleshooting). Never put NATO's name, logo, contact details, photos, grade codes (NTP…, NH01, PV720) or data on the Duratec site as if they were Duratec's |
+
 ## Rules for content and images
 
 - Only images in `products/` (and its sub-folders) are Duratec products. Images in `photos/` are Unsplash machining shots: use them only for banners and call-to-action bands, and **never label them as Duratec products**.
 - The reference screenshots the client sends are low resolution. Rebuild layouts using the sharp cut-outs in the project instead of cropping the screenshots.
-- Grade or product data must come from the Duratec catalogue or the original site. Don't invent specifications.
+- Grade or product data must come from the Duratec catalogue (`pdf/m.s.r.pdf`), the Duratec posters or the original site. Don't invent specifications, and don't borrow them from `NATO 1.pdf`.
 
 ## Testing locally
 
@@ -84,9 +98,11 @@ Gotchas found while testing:
 
 - 2026-12-22: the old homepage hero (`heroSpot()`, a 3D insert viewer built on three.js with `insert3d.js`, `insert3d-data.js` and `build-insert3d-data.py`, plus its `.hx`/`.h3d` CSS) was replaced by the 6-slide product carousel. All of those files and that code were deleted.
 
+- 2026-12-22: slide 1 was redesigned to match the reference banner more closely (grounded product groups with reflections, boxed subtitle). `tools/build-banner.py` was added.
+
 ## Future work / ideas
 
 - Send the quote form to a real backend (form service or email API) instead of `mailto:`.
 - Add photos for catalog items that still show "Photo coming soon" (see `assets/images/README.md`).
-- Optional: lazy-load the images on carousel slides 2–6 after the first slide has painted (they currently load with the page, about 760 KB in total).
+- Optional: lazy-load the images on carousel slides 2–6 after the first slide has painted (they currently load with the page).
 - At 1024px the "Global Presence" nav link wraps onto two lines. This was already the case before the carousel work.
