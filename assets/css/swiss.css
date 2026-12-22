@@ -725,3 +725,121 @@ html.js .sx-ind[data-reveal].is-in .ico { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) {
   .pc-slide, .pc-piece, .pc-cluster, .pc-banner__copy > *, .pc-fam__copy > * { transition: none !important; }
 }
+
+/* ---- slide 06 (and any family with { hero, strip } in PC_FAMILY): large insert + a row of small inserts ----
+   The hero image is the insert plus its floor reflection (insert = top 72.5% of the image). */
+.pc-show { aspect-ratio: auto; max-height: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pc-show .pc-fam__word { top: 34%; }
+.pc-show__strip { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); align-items: end; gap: clamp(.35rem, 1.1vw, 1rem);
+  width: min(100%, calc(var(--n, 8) * 80px)); margin: clamp(2.4rem, 7svh, 4.2rem) 0 0; /* gap below the big insert (its reflection fills it) */ padding: .9rem .2rem 0; list-style: none; border-top: 1px solid rgba(52, 63, 72, .16); }
+.pc-show__strip li { display: grid; place-items: center; opacity: 0; translate: 0 14px;
+  transition: opacity .5s ease, translate .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.35s + var(--i) * .06s); }
+.pc-show__strip img { width: 100%; max-height: 66px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(30, 38, 46, .22)); transition: transform .3s; }
+.pc-show__strip li:hover img { transform: translateY(-4px) scale(1.08); }
+.pc-slide.is-active .pc-show__strip li, html:not(.js) .pc-show__strip li { opacity: 1; translate: 0 0; }
+html:not(.js) .i3d { opacity: 1; }
+@media (max-width: 980px) {
+  .pc-show { width: min(100%, 560px); }
+  .i3d { --h: clamp(180px, 28svh, 260px); }
+  .pc-show__strip { padding-top: .6rem; margin-top: clamp(1.8rem, 5svh, 2.6rem); }
+}
+@media (prefers-reduced-motion: reduce) { .pc-show__strip li { transition: none !important; } }
+/* the strip's own top rule is this slide's floor; hide the shared floor line so it doesn't cut through the small inserts (desktop) */
+@media (min-width: 981px) { .pc-slide:has(.pc-show)::before { display: none; } }
+
+/* ---- 3D insert (slide 06) ----
+   A solid insert built from one photo: the photo is the front face, JS stacks shaded copies behind it (the edge) and a back
+   face. main.js ("3D INSERT") sets per frame: --ry / --rx (turn, tilt), --lf / --lb (light on front / back face, 0..1.2),
+   --gx (where the highlight sits), --sw (shadow width). Light comes from the upper left, in front.
+   The floor shows a true mirror image of the solid (a second, lighter stack), plus a contact shadow. Without JS: still photo. */
+.i3d { --h: clamp(240px, calc(42svh - 20px), 380px); --t: calc(var(--h) * .1); /* thickness */
+  position: relative; z-index: 1; height: var(--h); aspect-ratio: var(--ar); max-width: 100%; perspective: 950px; perspective-origin: 50% 35%;
+  cursor: grab; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; opacity: 0; }
+.i3d.is-dragging { cursor: grabbing; }
+.i3d__obj { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%;
+  transform: rotateX(calc(var(--rx, -6) * 1deg)) rotateY(calc(var(--ry, -20) * 1deg)) rotateZ(calc(var(--rz, 0) * 1deg)); }
+.i3d__obj > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+/* faces: brightness follows the light (--lf / --lb) */
+.i3d__face--front { transform: translateZ(calc(var(--t) / 2)); filter: brightness(var(--lf, 1)) contrast(1.04); }
+.i3d__face--back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); filter: brightness(var(--lb, .6)) contrast(1.04); }
+/* moving highlight on the coating, masked to the insert's own shape.
+   Normal blending on purpose: mix-blend-mode inside the 3D stack breaks Chrome's depth sorting (the back face vanishes). */
+.i3d__gloss { -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat;
+  background: linear-gradient(112deg, transparent 0%, transparent 38%, rgba(255, 240, 248, .14) 45%, rgba(255, 255, 255, .26) 50%, rgba(255, 240, 248, .12) 55%, transparent 62%, transparent 100%);
+  background-size: 320% 100%; background-position: var(--gx, 50%) 0; }
+.i3d__gloss--front { transform: translateZ(calc(var(--t) / 2 + .5px)); opacity: var(--gf, .8); }
+.i3d__gloss--back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2 + .5px)); opacity: var(--gb, 0); }
+/* back face mirrored, so an asymmetric photo's outline lines up front to back (only for inserts without lettering) */
+.i3d--flip-back .i3d__face--back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)) scaleX(-1); }
+.i3d--flip-back .i3d__gloss--back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2 + .5px)) scaleX(-1); }
+/* the edge: copies shaded from lit (near each face) to darker (middle), so the flank reads as a solid, rounded band */
+.i3d__layer { transform: translateZ(calc(var(--t) * (var(--k) - .5))); filter: brightness(var(--b)) saturate(.9); }
+/* floor: a real mirror image of the solid, fading into the floor */
+.i3d__mirror { position: absolute; left: -10%; right: -10%; top: 0; height: 200%; pointer-events: none; perspective: 950px; perspective-origin: 50% 17.5%;
+  opacity: .32; filter: blur(1.2px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 50.2%, rgba(0, 0, 0, .35) 58%, transparent 68%);
+  mask-image: linear-gradient(to bottom, transparent 50%, #000 50.2%, rgba(0, 0, 0, .35) 58%, transparent 68%); }
+.i3d__mirror .i3d__obj { left: 8.333%; right: 8.333%; top: 0; height: 50%; inset-inline: 8.333%;
+  /* the insert's own turn (about its centre), then mirrored about the floor line (the box's bottom edge) */
+  transform-origin: 50% 100%;
+  transform: scaleY(-1) translateY(-50%) rotateX(calc(var(--rx, -6) * 1deg)) rotateY(calc(var(--ry, -20) * 1deg)) rotateZ(calc(var(--rz, 0) * 1deg)) translateY(50%); }
+/* contact shadow: tight and dark right under the insert, wide and soft around it */
+.i3d__shadow { position: absolute; left: calc(50% + var(--h) * var(--shdx, 0)); translate: -50% 0; /* --shdx: where a tilted insert touches the floor */ border-radius: 50%; pointer-events: none; }
+.i3d__shadow--soft { bottom: -5%; width: calc(max(92%, var(--h) * .5) * var(--sw, 1)); height: 12%; background: radial-gradient(closest-side, rgba(24, 30, 38, .22), rgba(24, 30, 38, 0)); }
+.i3d__shadow--contact { bottom: -1.2%; width: calc(max(46%, var(--h) * .18) * var(--sw, 1)); height: 3.2%; background: radial-gradient(closest-side, rgba(16, 20, 26, .55), rgba(16, 20, 26, 0)); }
+.i3d__hint { position: absolute; left: 50%; bottom: calc(-1 * clamp(1.6rem, 4.6svh, 2.8rem)); translate: -50% 0; display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; z-index: 2;
+  font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--graphite-700); opacity: .75; transition: opacity .4s; pointer-events: none; }
+.i3d__hint .ico { width: 12px; height: 12px; }
+.i3d.was-touched .i3d__hint, html:not(.js) .i3d__hint { opacity: 0; }
+.i3d:focus-visible { outline: 2px solid var(--red); outline-offset: 6px; border-radius: 6px; }
+html:not(.js) .i3d__gloss, html:not(.js) .i3d__mirror { display: none; }
+@media (prefers-reduced-motion: reduce) { .i3d__hint { display: none; } }
+
+/* ---- flash entrance: each time a showcase slide opens, a burst of light flares where the product will be and the
+   3D insert comes through it (over-bright and soft at first, then settling). CSS animations restart whenever
+   .is-active is added again, so this replays on every visit. main.js also swings the insert round to face you. ---- */
+.pc-slide.is-active .i3d { animation: i3dIn 1.05s cubic-bezier(.2, .75, .25, 1) .14s both; }
+@keyframes i3dIn {
+  0%   { opacity: 0; transform: scale(.8);  filter: brightness(2.8) blur(10px); }
+  30%  { opacity: 1;                         filter: brightness(2.1) blur(4px); }
+  65%  {              transform: scale(1.02); filter: brightness(1.15) blur(0); }
+  100% { opacity: 1; transform: none;        filter: none; }
+}
+/* the wrapper holds the 3D insert and its flash (the flash must not sit inside .i3d, which starts invisible) */
+.i3d-wrap { position: relative; z-index: 1; display: grid; place-items: center; max-width: 92%; }
+.i3d__flash { position: absolute; left: 50%; top: 45%; z-index: 3; width: 150%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; opacity: 0;
+  /* white-hot core, then a cool blue halo so the burst reads on the light background */
+  background: radial-gradient(closest-side, #fff 0%, rgba(255, 255, 255, .95) 12%, rgba(196, 222, 255, .75) 26%, rgba(150, 190, 245, .38) 46%, rgba(150, 190, 245, 0) 74%); }
+.i3d__flash::before, .i3d__flash::after { content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent); }
+.i3d__flash::before { width: 170%; height: 4px; box-shadow: 0 0 14px 3px rgba(150, 195, 255, .75); }   /* lens streak */
+.i3d__flash::after { width: 4px; height: 80%; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .95), transparent); box-shadow: 0 0 12px 2px rgba(150, 195, 255, .6); }
+.pc-slide.is-active .i3d__flash { animation: i3dFlash .95s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes i3dFlash {
+  0%   { opacity: 0; transform: scale(.35) rotate(-8deg); }
+  16%  { opacity: 1; transform: scale(.9) rotate(0); }
+  100% { opacity: 0; transform: scale(1.3) rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-slide.is-active .i3d { animation: none; opacity: 1; }
+  .i3d__flash { display: none; }
+}
+
+/* ---- colour passing through the outlined word behind the product (with the flash, then every ~5s) ----
+   A copy of the word (::after, from data-word) with a glowing red outline sits on the grey outline; a moving
+   mask shows only a narrow band of it, so the colour appears to travel through the letter strokes. */
+.pc-fam__word::after { content: attr(data-word); position: absolute; inset: 0; color: transparent;
+  -webkit-text-stroke: 2px var(--red); filter: drop-shadow(0 0 6px rgba(217, 67, 54, .55));
+  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 42%, #000 48%, #000 52%, transparent 58%, transparent 100%);
+          mask-image: linear-gradient(105deg, transparent 0%, transparent 42%, #000 48%, #000 52%, transparent 58%, transparent 100%);
+  -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 0; }
+.pc-slide.is-active .pc-fam__word::after { animation: pcWordSweep 6s cubic-bezier(.4, .1, .4, 1) .2s infinite; }
+@keyframes pcWordSweep {   /* one pass, left to right, takes ~2.4s (0–40%), then a pause */
+  0%   { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 0; }
+  3%   { opacity: 1; }
+  37%  { opacity: 1; }
+  40%  { -webkit-mask-position: 0% 0; mask-position: 0% 0; opacity: 0; }
+  100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .pc-fam__word::after { display: none; } }

@@ -671,4 +671,115 @@
       });
     });
   });
+
+  /* ---------- 15. 3D INSERT (carousel slide 06): a solid insert you can turn round ----------
+     Built from one photo: front face + shaded copies (the edge) + back face; a lighter copy of the stack is mirrored
+     in the floor. Each frame sets the turn (--ry, --rx), the light on each face (--lf, --lb), the highlight position
+     (--gx) and the shadow width (--sw). Light comes from the upper left, in front (LIGHT).
+     By itself it sways gently, like a product on a turntable; drag (mouse / touch) or arrow keys turn it all the way
+     round, with a little inertia, and 3s later it eases back into the sway. Its pointer and key events never reach
+     the carousel. Reduced motion: no sway. */
+  $$('[data-i3d]').forEach(function (box) {
+    var main = $('[data-i3d-obj="main"]', box), mirror = $('[data-i3d-obj="mirror"]', box);
+    var front = $('.i3d__face--front', main), slide = box.closest('[data-pc-slide]');
+    var small = window.matchMedia('(max-width: 980px)').matches;
+    var LAYERS = small ? 18 : 40, MIRROR_LAYERS = small ? 6 : 12; // fewer on phones (GPU memory)
+    var LIGHT = -38;            // light direction (deg of turn at which the front face is fully lit)
+    var SWAY = { mid: -18, amp: 30, period: 9 }; // gentle turntable sway (deg, deg, s)
+
+    // edge copies: brighter close to each face, darker in the middle (a rounded, lit flank)
+    function stack(target, n, before) {
+      for (var k = 1; k <= n; k++) {
+        var f = k / (n + 1), l = front.cloneNode(false);
+        l.className = 'i3d__layer'; l.removeAttribute('width'); l.removeAttribute('height');
+        l.style.setProperty('--k', f.toFixed(3));
+        l.style.setProperty('--b', (0.36 + 0.26 * Math.pow(Math.abs(f - 0.5) * 2, 1.6)).toFixed(3));
+        target.insertBefore(l, before || null);
+      }
+    }
+    stack(main, LAYERS, front);
+    if (mirror) { // mirrored solid: same faces, fewer edge copies
+      var mf = front.cloneNode(false), mb = $('.i3d__face--back', main).cloneNode(false);
+      mirror.appendChild(mf); stack(mirror, MIRROR_LAYERS, mf); mirror.appendChild(mb);
+    }
+
+    var RZ = parseFloat(box.style.getPropertyValue('--rz')) || 0; // sideways lean (deg), set per slide
+    var ry = SWAY.mid, rx = -6, vy = 0, mode = reducedMotion() ? 'still' : 'sway', drag = null, idleT = null, raf = null, last = 0, t0 = 0, visible = true;
+    function swayAngle(t) { return SWAY.mid + SWAY.amp * Math.sin(t / SWAY.period * 2 * Math.PI); }
+    function wrap(a) { return ((a + 540) % 360) - 180; }
+    function apply() {
+      var r = ry * Math.PI / 180, cf = Math.cos((ry - LIGHT) * Math.PI / 180), cb = Math.cos((ry + 180 - LIGHT) * Math.PI / 180);
+      box.style.setProperty('--ry', ry.toFixed(2)); box.style.setProperty('--rx', rx.toFixed(2));
+      box.style.setProperty('--lf', (0.62 + 0.5 * Math.max(0, cf)).toFixed(3));
+      box.style.setProperty('--lb', (0.62 + 0.5 * Math.max(0, cb)).toFixed(3));
+      box.style.setProperty('--gx', (50 + wrap(ry - LIGHT) * 0.9).toFixed(1) + '%');
+      box.style.setProperty('--gf', Math.max(0, cf).toFixed(3)); box.style.setProperty('--gb', Math.max(0, cb).toFixed(3));
+      box.style.setProperty('--sw', (0.5 + 0.5 * Math.abs(Math.cos(r))).toFixed(3));
+      // a leaning insert touches the floor with its lower end: move the shadow there (in units of the insert height)
+      if (RZ) box.style.setProperty('--shdx', (-Math.sin(RZ * Math.PI / 180) * 0.47 * Math.cos(r)).toFixed(3));
+    }
+    function active() { return visible && !document.hidden && (!slide || slide.classList.contains('is-active')); }
+    function frame(t) {
+      raf = null; var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t; t0 += dt;
+      if (!drag) {
+        if (Math.abs(vy) > 1) { ry += vy * dt; vy *= Math.pow(0.03, dt); }          // coast after a flick
+        else if (mode === 'sway') {                                                // ease into the sway path
+          var target = swayAngle(t0), d = wrap(target - ry);
+          ry += d * (1 - Math.exp(-dt * 2.2)); rx += (-6 - rx) * (1 - Math.exp(-dt * 2.2));
+        }
+      }
+      ry = wrap(ry); apply();
+      if (active() && (drag || mode === 'sway' || Math.abs(vy) > 1)) raf = requestAnimationFrame(frame); else last = 0;
+    }
+    function kick() { if (!raf && active()) { last = 0; raf = requestAnimationFrame(frame); } }
+    function hold() {
+      box.classList.add('was-touched'); if (mode === 'sway') mode = 'hold'; clearTimeout(idleT);
+      idleT = setTimeout(function () { if (!reducedMotion()) { mode = 'sway'; kick(); } }, 3000);
+    }
+
+    box.addEventListener('pointerdown', function (e) {
+      e.stopPropagation(); // not a carousel swipe
+      if (e.button > 0) return;
+      drag = { x: e.clientX, y: e.clientY, ry: ry, rx: rx, t: performance.now(), lx: e.clientX, moved: false };
+      box.classList.add('is-dragging'); hold(); vy = 0;
+      try { box.setPointerCapture(e.pointerId); } catch (er) {}
+      kick();
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (e.pointerType !== 'mouse' && !drag.moved && Math.abs(dy) > Math.abs(dx) * 1.2 && Math.abs(dy) > 8) { end(e); return; } // vertical: let the page scroll
+      if (Math.abs(dx) > 3) drag.moved = true;
+      ry = drag.ry + dx * 0.55; rx = Math.max(-28, Math.min(14, drag.rx - dy * 0.22));
+      var now = performance.now(), ddt = (now - drag.t) / 1000;
+      if (ddt > 0) vy = vy * 0.6 + ((e.clientX - drag.lx) * 0.55 / ddt) * 0.4;
+      drag.t = now; drag.lx = e.clientX; hold();
+    });
+    function end(e) {
+      if (!drag) return; drag = null; box.classList.remove('is-dragging');
+      vy = Math.max(-720, Math.min(720, vy)); hold();
+      try { box.releasePointerCapture(e.pointerId); } catch (er) {}
+      kick();
+    }
+    box.addEventListener('pointerup', function (e) { e.stopPropagation(); end(e); });
+    box.addEventListener('pointercancel', end);
+    box.addEventListener('keydown', function (e) {
+      var step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key];
+      if (e.key === 'Home') step = [SWAY.mid - ry, -6 - rx];
+      if (!step) return;
+      e.preventDefault(); e.stopPropagation(); // keep the carousel on this slide
+      ry = wrap(ry + step[0]); rx = Math.max(-28, Math.min(14, rx + step[1])); vy = 0; hold(); apply();
+    });
+
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; kick(); }).observe(box);
+    // each time its slide opens, the insert swings round to face you (under the CSS flash), then sways as usual
+    var wasActive = !!slide && slide.classList.contains('is-active');
+    if (slide) new MutationObserver(function () {
+      var on = slide.classList.contains('is-active');
+      if (on && !wasActive && !reducedMotion() && !drag) { ry = SWAY.mid - 75; rx = -6; vy = 0; t0 = 0; mode = 'sway'; clearTimeout(idleT); apply(); }
+      wasActive = on; kick();
+    }).observe(slide, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('visibilitychange', kick);
+    apply(); kick();
+  });
 })();

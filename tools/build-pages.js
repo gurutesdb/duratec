@@ -526,16 +526,62 @@ const turnSpot = (id = 'turning-inserts-showcase', kicker = 'Duratec grades') =>
 // Piece (slides 2–6): s = image path (under products/), x/y = centre in % of its box, w = width in %, r = tilt (deg), z = stacking.
 const PC_ORDER = ['threading', 'drilling', 'grooving', 'milling', 'turning'];
 const PC_BANNER = { left: ['banner/banner-left.webp', 1304, 1200], right: ['banner/banner-right.webp', 1188, 1200] }; // file, width, height
+// Extra carousel slides after the five families (not product families: no page of their own). Same layout as a family
+// slide; `links` replace the item chips and `explore` the "Explore …" button. Facts: Duratec catalogue m.s.r.pdf p17 + p19
+// (NZ1330 = coated cermet for carbon steel, wear resistant; turning + G-class fine turning); NATO 1.pdf p26–27 (cermet).
+const PC_EXTRA = [
+  { key: 'cermet', name: 'Cermet', title: 'Cermet Solutions', product: 'Cermet inserts',
+    text: 'Cermet joins a ceramic’s heat and wear resistance to a metal binder’s toughness: low cutting resistance and a clean finish on steel. Our NZ1330 is a coated cermet grade for turning and fine turning of carbon steel.',
+    links: ['TNMG', 'CNMG', 'WNMG', 'CCMT', 'DCMT', 'TNGG', 'CCGT'].map(t => ({ name: t, href: `contact.html?product=${encodeURIComponent('Cermet inserts')}&ref=${t}` })),
+    explore: { label: 'See turning inserts', href: 'turning.html' } },
+];
 const PC_FAMILY = {
-  threading: [{ s: 'grades/nz6130-er.webp', x: 44, y: 42, w: 56, r: -6, z: 2, main: 1 }, { s: 'grades/m60-thread-nr.webp', x: 77, y: 72, w: 34, r: 12, z: 3 }, { s: 'grades/nz3308-ir.webp', x: 20, y: 76, w: 30, r: -14, z: 3 }],
-  drilling: [{ s: 'cutouts/drilling-family.webp', x: 50, y: 42, w: 92, r: 0, z: 2, main: 1 }, { s: 'grades/t60-wcmx-zy.webp', x: 80, y: 80, w: 24, r: 10, z: 3 }, { s: 'grades/t60-spmt-pd.webp', x: 55, y: 84, w: 20, r: -8, z: 3 }],
-  grooving: [{ s: 'cutouts/grooving-family.webp', x: 50, y: 50, w: 94, r: 0, z: 2, main: 1 }],
-  milling: [{ s: 'cutouts/milling-inserts.webp', x: 50, y: 30, w: 40, r: -6, z: 3, main: 1 }, { s: 'cutouts/milling-family.webp', x: 50, y: 72, w: 100, r: 0, z: 2 }],
-  turning: [{ s: 'turning-grades/ss-hero.webp', x: 38, y: 40, w: 54, r: -6, z: 2, main: 1 }, { s: 'turning-grades/steel-cnmg.webp', x: 74, y: 66, w: 42, r: 8, z: 3 }, { s: 'turning-grades/st-dcmt.webp', x: 26, y: 82, w: 34, r: -12, z: 3 }],
+  cermet: { hero: ['slides/cermet-hero.webp', 919, 830, 'Cermet turning insert'], flipBack: true,
+    strip: [1, 2, 3, 4, 5, 6].map(n => `slides/cermet-${n}.webp`) },
+  // threading hero = Duratec's own NZ6130 external threading insert (catalogue m.s.r.pdf p23): sharper and more exact than
+  // the page-66 photo. The small row still comes from NATO 1.pdf page 66.
+  threading: { hero: ['grades/nz6130-er.webp', 900, 802, 'Duratec NZ6130 external threading insert'], flipBack: true,
+    strip: [1, 2, 3, 4, 5, 6, 7].map(n => `slides/threading-${n}.webp`) },
+  drilling: { hero: ['slides/drilling-hero.webp', 1114, 1151, 'WCMX U-drill insert'], flipBack: true,
+    strip: [1, 2, 3, 4, 5, 6].map(n => `slides/drilling-${n}.webp`) },
+  grooving: { hero: ['slides/grooving-hero.webp', 177, 1178, 'Double-ended parting and grooving insert'], tilt: -30,
+    strip: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `slides/grooving-${n}.webp`) },
+  milling: { hero: ['slides/milling-hero.webp', 928, 1065, 'HNMX milling insert'],
+    strip: [1, 2, 3, 4, 5, 6].map(n => `slides/milling-${n}.webp`) },
+  // Slides 02–06 show a "showcase" instead of loose pieces: one large insert you can turn round in 3D (main.js "3D INSERT"), with a
+  // row of small inserts below it. Images from the reference catalogue pdf/NATO 1.pdf (threading: page 66, drilling: page 64, grooving: pages 56–57, milling: page 39,
+  // turning: page 8), made by tools/build-slide-images.py. tilt = lean the 3D insert sideways (deg; negative = top to the left),
+  // used for the long grooving insert so it lies at the page's 30° angle. Keep hero images themselves upright.
+  // flipBack = draw the back face mirrored so its outline matches the front exactly. Use it for photos that are not
+  // left-right symmetric (a 3/4 view), and only when the insert carries no lettering (lettering would read backwards).
+  turning: { hero: ['slides/turning-hero.webp', 1081, 1017, 'Turning insert with SF chipbreaker'],
+    strip: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `slides/turning-${n}.webp`) },
 };
 const pcPiece = (p, i, alt, eager) => `<img class="pc-piece" src="${P}${p.s}" alt="${alt || ''}"${alt ? '' : ' aria-hidden="true"'} decoding="async"${eager ? ' fetchpriority="high"' : ''} style="--x:${p.x}%;--y:${p.y}%;--w:${p.w}%;--r:${p.r}deg;--z:${p.z};--i:${i}">`;
+const pcShowcase = (f, d) => {
+  const [src, w, h, alt] = d.hero;
+  return `<div class="pc-fam__stage pc-show">
+          <span class="pc-fam__word" aria-hidden="true" data-word="${f.name}">${f.name}</span>
+          <div class="i3d-wrap">
+          <span class="i3d__flash" aria-hidden="true"></span>
+          <div class="i3d${d.flipBack ? ' i3d--flip-back' : ''}" data-i3d tabindex="0" role="img" aria-label="${alt}. Drag, or use the arrow keys, to turn it round." style="--ar:${w} / ${h};--img:url('${P}${src}')${d.tilt ? `;--rz:${d.tilt}` : ''}">
+            <div class="i3d__mirror" aria-hidden="true"><div class="i3d__obj" data-i3d-obj="mirror"></div></div>
+            <span class="i3d__shadow i3d__shadow--soft" aria-hidden="true"></span>
+            <span class="i3d__shadow i3d__shadow--contact" aria-hidden="true"></span>
+            <div class="i3d__obj" data-i3d-obj="main">
+              <img class="i3d__face i3d__face--front" src="${P}${src}" alt="" width="${w}" height="${h}" decoding="async" draggable="false">
+              <span class="i3d__gloss i3d__gloss--front" aria-hidden="true"></span>
+              <img class="i3d__face i3d__face--back" src="${P}${src}" alt="" decoding="async" draggable="false">
+              <span class="i3d__gloss i3d__gloss--back" aria-hidden="true"></span>
+            </div>
+            <span class="i3d__hint" aria-hidden="true">${ico('i-chev-l', 'ico ico--sm')} Drag to rotate ${ico('i-chev-r', 'ico ico--sm')}</span>
+          </div>
+          </div>
+          <ul class="pc-show__strip" aria-label="More ${f.product.toLowerCase()}" style="--n:${d.strip.length}">${d.strip.map((s, i) => `<li style="--i:${i}"><img src="${P}${s}" alt="" decoding="async"></li>`).join('')}</ul>
+        </div>`;
+};
 const heroCarousel = () => {
-  const fams = PC_ORDER.map(k => FAMILIES.find(f => f.key === k));
+  const fams = [...PC_ORDER.map(k => FAMILIES.find(f => f.key === k)), ...PC_EXTRA];
   const n = fams.length + 1;
   const labels = ['Duratec', ...fams.map(f => f.name)];
   const slideAttrs = (i, name) => `class="pc-slide${i ? '' : ' is-active'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${name}" id="pc-slide-${i + 1}" data-pc-slide${i ? ' inert' : ''}`;
@@ -561,17 +607,17 @@ const heroCarousel = () => {
           <p class="pc-kicker"><span class="pc-kicker__no">${String(i + 1).padStart(2, '0')}</span> ${f.product}</p>
           <h2 class="pc-fam__title">${f.title.replace(' Solutions', '')} <em>solutions.</em></h2>
           <p class="pc-fam__text">${f.text}</p>
-          <ul class="pc-items">${f.items.map(it => `<li><a href="${f.key}.html#${it.id}">${it.name}</a></li>`).join('')}</ul>
+          <ul class="pc-items">${(f.links || f.items.map(it => ({ name: it.name, href: `${f.key}.html#${it.id}` }))).map(l => `<li><a href="${l.href}">${l.name}</a></li>`).join('')}</ul>
           <div class="pc-actions">
-            <a class="btn btn--red" href="${f.key}.html">Explore ${f.name.toLowerCase()} ${ico('i-arrow')}</a>
+            <a class="btn btn--red" href="${f.explore ? f.explore.href : f.key + '.html'}">${f.explore ? f.explore.label : 'Explore ' + f.name.toLowerCase()} ${ico('i-arrow')}</a>
             <a class="btn btn--outline" href="${enquire(f)}">Enquire</a>
           </div>
         </div>
-        <div class="pc-fam__stage">
-          <span class="pc-fam__word" aria-hidden="true">${f.name}</span>
+        ${PC_FAMILY[f.key].hero ? pcShowcase(f, PC_FAMILY[f.key]) : `<div class="pc-fam__stage">
+          <span class="pc-fam__word" aria-hidden="true" data-word="${f.name}">${f.name}</span>
           <div class="pc-fam__art">${PC_FAMILY[f.key].map((p, j) => pcPiece(p, j, p.main ? `Duratec ${f.product.toLowerCase()}` : '')).join('')}</div>
           <span class="pc-fam__floor" aria-hidden="true"></span>
-        </div>
+        </div>`}
       </div>
     </div>`;
   }).join('\n    ');
@@ -1041,7 +1087,7 @@ ${ctaBand('Distribute Duratec in your market.', 'We are looking for partners who
 ` });
 
 // CONTACT
-const productOptions = FAMILIES.map(f => `<optgroup label="${f.name}"><option>${f.name}</option>${f.items.map(it => `<option>${f.name} — ${it.name}</option>`).join('')}</optgroup>`).join('');
+const productOptions = FAMILIES.map(f => `<optgroup label="${f.name}"><option>${f.name}</option>${f.items.map(it => `<option>${f.name} — ${it.name}</option>`).join('')}</optgroup>`).join('') + `<optgroup label="Other">${PC_EXTRA.map(x => `<option>${x.product}</option>`).join('')}</optgroup>`; // e.g. Cermet inserts (carousel slide 07)
 page({ file: 'contact.html', active: 'contact',
   title: 'Contact &amp; Request a Quote | Duratec Carbide Co., Ltd.',
   desc: 'Request a quote from Duratec Carbide Co., Ltd. Email export@durateccarbide.com or WeChat MURTAZA5111.',
