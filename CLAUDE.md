@@ -2,7 +2,7 @@
 
 Static marketing site for **Duratec Carbide Co., Ltd.** (carbide cutting tools: inserts, holders, boring bars, U-drills).
 Factory in Zhuzhou, China; R&D centre in Osaka, Japan. Audience: export buyers and distributors.
-Plain HTML + CSS + vanilla JS. No framework, no npm packages, no backend. Not a git repo yet.
+Plain HTML + CSS + vanilla JS. No framework, no npm packages, no backend. Git repo on branch `main` (no remote yet).
 
 ## Golden rule: the HTML is generated
 
@@ -88,6 +88,5 @@ Gotchas found while testing:
 
 - Send the quote form to a real backend (form service or email API) instead of `mailto:`.
 - Add photos for catalog items that still show "Photo coming soon" (see `assets/images/README.md`).
-- Run `git init` and commit, so changes can be tracked and undone.
 - Optional: lazy-load the images on carousel slides 2–6 after the first slide has painted (they currently load with the page, about 760 KB in total).
 - At 1024px the "Global Presence" nav link wraps onto two lines. This was already the case before the carousel work.
