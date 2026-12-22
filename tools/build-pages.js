@@ -523,7 +523,6 @@ const turnSpot = (id = 'turning-inserts-showcase', kicker = 'Duratec grades') =>
 // HOMEPAGE PRODUCT CAROUSEL: 6 slides. Slide 1 is a wide banner in the style of the client's reference
 // (grounded product groups on both sides, heading in the centre); slides 2–6 are one product family each, in PC_ORDER.
 // Slide 1's two product groups are pre-composed images (with floor reflections) made by tools/build-banner.py.
-// Piece (slides 2–6): s = image path (under products/), x/y = centre in % of its box, w = width in %, r = tilt (deg), z = stacking.
 const PC_ORDER = ['threading', 'drilling', 'grooving', 'milling', 'turning'];
 const PC_BANNER = { left: ['banner/banner-left.webp', 1304, 1200], right: ['banner/banner-right.webp', 1188, 1200] }; // file, width, height
 // Extra carousel slides after the five families (not product families: no page of their own). Same layout as a family
@@ -557,7 +556,6 @@ const PC_FAMILY = {
   turning: { hero: ['slides/turning-hero.webp', 1081, 1017, 'Turning insert with SF chipbreaker'],
     strip: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `slides/turning-${n}.webp`) },
 };
-const pcPiece = (p, i, alt, eager) => `<img class="pc-piece" src="${P}${p.s}" alt="${alt || ''}"${alt ? '' : ' aria-hidden="true"'} decoding="async"${eager ? ' fetchpriority="high"' : ''} style="--x:${p.x}%;--y:${p.y}%;--w:${p.w}%;--r:${p.r}deg;--z:${p.z};--i:${i}">`;
 const pcShowcase = (f, d) => {
   const [src, w, h, alt] = d.hero;
   return `<div class="pc-fam__stage pc-show">
@@ -613,11 +611,7 @@ const heroCarousel = () => {
             <a class="btn btn--outline" href="${enquire(f)}">Enquire</a>
           </div>
         </div>
-        ${PC_FAMILY[f.key].hero ? pcShowcase(f, PC_FAMILY[f.key]) : `<div class="pc-fam__stage">
-          <span class="pc-fam__word" aria-hidden="true" data-word="${f.name}">${f.name}</span>
-          <div class="pc-fam__art">${PC_FAMILY[f.key].map((p, j) => pcPiece(p, j, p.main ? `Duratec ${f.product.toLowerCase()}` : '')).join('')}</div>
-          <span class="pc-fam__floor" aria-hidden="true"></span>
-        </div>`}
+        ${pcShowcase(f, PC_FAMILY[f.key])}
       </div>
     </div>`;
   }).join('\n    ');

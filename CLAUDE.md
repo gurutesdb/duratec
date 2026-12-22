@@ -75,7 +75,7 @@ The homepage hero is a 6-slide carousel (`<section class="pc" data-pc>`):
   - **Gotcha (Pillow 13):** an image made with `Image.fromarray(...)` shares memory with the array, and `ImageDraw.floodfill` on it silently changes nothing. Call `.copy()` first (done in `tools/build-slide-images.py`).
   - **Gotcha:** never put `mix-blend-mode` on anything inside the 3D stack. It breaks Chrome's depth sorting, so the back face vanishes and the front face shows through mirrored.
 - Slides 2–5 place images ("pieces") from `PC_FAMILY` with `{ s, x, y, w, r, z }`: `s` = path under `assets/images/products/`; `x`/`y` = centre in % of its box; `w` = width in %; `r` = tilt in degrees; `z` = stacking order. `main: 1` marks the piece that gets the alt text.
-- CSS: end of `swiss.css` (`.pc`, `.pc-slide` + its `::before` floor, `.pc-cluster`, `.pc-piece`, `.pc-banner*`, `.pc-fam*`, `.pc__bar/tabs/btn`). At ≤980px slide 1 stacks the heading above a product band that has its own floor. Slide height is set by `.pc-slide { min-height: clamp(420px, calc(74svh - var(--header-h)), 580px) }`. Reduce it if the hero looks too tall.
+- CSS: end of `swiss.css` (`.pc`, `.pc-slide` + its `::before` floor, `.pc-cluster`, `.pc-banner*`, `.pc-fam*`, `.pc__bar/tabs/btn`). At ≤980px slide 1 stacks the heading above a product band that has its own floor. Slide height is set by `.pc-slide { min-height: clamp(420px, calc(74svh - var(--header-h)), 580px) }`. Reduce it if the hero looks too tall.
 - JS: `main.js` section **6b**. Autoplays every 6.5s. It pauses on hover, on focus inside it, and while the browser tab is hidden. The pause button stops it until play is pressed. Reduced motion starts it paused. Arrow keys, tabs and swipe change slides. The first slide's clock starts after the intro preloader has finished (`onReady`).
 - The `.pc-bar` controls keep `margin-right: 4.4rem` so they stay clear of the floating help (WeChat) button.
 
@@ -125,13 +125,12 @@ Gotchas found while testing:
 
 - 2026-12-22: the old homepage hero (`heroSpot()`, a 3D insert viewer built on three.js with `insert3d.js`, `insert3d-data.js` and `build-insert3d-data.py`, plus its `.hx`/`.h3d` CSS) was replaced by the 6-slide product carousel. All of those files and that code were deleted.
 
-- 2026-12-22: slide 07 (Cermet) was added. Slides 02–06 were rebuilt as 3D showcases from `NATO 1.pdf` (threading p66, drilling p64, grooving p56–57, milling p39, turning p8). The older "loose pieces" layout (`pcPiece`, `.pc-fam__art`) is now unused. (a 3D insert + a row of small inserts). `tools/build-slide-images.py` was added.
+- 2026-12-22: slide 07 (Cermet) was added. Slides 02–06 were rebuilt as 3D showcases from `NATO 1.pdf` (threading p66, drilling p64, grooving p56–57, milling p39, turning p8). The older "loose pieces" layout was removed afterwards. (a 3D insert + a row of small inserts). `tools/build-slide-images.py` was added.
 - 2026-12-22: slide 1 was redesigned to match the reference banner more closely (grounded product groups with reflections, boxed subtitle). `tools/build-banner.py` was added.
 
 ## Future work / ideas
 
 - Send the quote form to a real backend (form service or email API) instead of `mailto:`.
 - Add photos for catalog items that still show "Photo coming soon" (see `assets/images/README.md`).
-- Remove the now-unused loose-pieces layout (`pcPiece`, `.pc-fam__art*`, `.pc-piece`) if it isn't needed as a fallback.
 - Optional: lazy-load the images on carousel slides 2–6 after the first slide has painted (they currently load with the page).
 - At 1024px the "Global Presence" nav link wraps onto two lines. This was already the case before the carousel work.
