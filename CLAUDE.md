@@ -2,7 +2,7 @@
 
 Static marketing site for **Duratec Carbide Co., Ltd.** (carbide cutting tools: inserts, holders, boring bars, U-drills).
 Factory in Zhuzhou, China; R&D centre in Osaka, Japan. Audience: export buyers and distributors.
-Plain HTML + CSS + vanilla JS. No framework, no npm packages, no backend. Git repo on branch `main` (no remote yet).
+Plain HTML + CSS + vanilla JS. No framework, no npm packages, no backend. Git repo on branch `main`, pushed to the private GitHub repo `gurutesdb/duratec` (`origin`).
 
 ## Golden rule: the HTML is generated
 
